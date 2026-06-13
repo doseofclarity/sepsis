@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Puerperal Sepsis – Postpartum Infection | MCN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fbcfe8;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #be123c; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { psep: { light: '#fef2f2', DEFAULT: '#be123c', dark: '#881337' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-psep-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-virus mr-2"></i> Puerperal Sepsis
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-psep-dark to-psep text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-hand-holding-medical mr-2"></i> Puerperal Sepsis</h1>
+            <p class="text-sm text-rose-200 mt-1 font-medium">Postpartum Infection · Pillitteri</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-psep-light text-psep-dark border-r-4 border-psep-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Epidemiology</button></li>
+                <li><button onclick="showSection('risk')" id="btn-risk" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Risk Factors & Etiology</button></li>
+                <li><button onclick="showSection('patho')" id="btn-patho" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-notes-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Pathophysiology & Clinical Features</button></li>
+                <li><button onclick="showSection('diagnosis')" id="btn-diagnosis" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-microscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Diagnosis & Lab Findings</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-capsules w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Medical Management & Complications</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Prevention</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 text-psep nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonics & Summary</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-psep mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-psep-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-virus-covid text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-rose-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-medical text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Puerperal Sepsis</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">Postpartum Infection · Puerperal Fever | <strong>Adele Pillitteri, 7e</strong></p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. DEFINITION & EPIDEMIOLOGY -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-book-open text-psep mr-4"></i> Definition & Epidemiology</h2>
+                    <p><strong>Puerperal sepsis</strong> – infection of the genital tract occurring after childbirth (usually within 10 days of delivery, but can extend to 6 weeks). Also called puerperal fever, postpartum endometritis. A major cause of maternal mortality, especially in low‑resource settings.</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📊 Incidence</strong><br><span class="reveal-text">1–5% of vaginal deliveries; 5–15% after cesarean section (higher with emergent C‑section, prolonged rupture of membranes, obesity).</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📜 Historical significance</strong><br><span class="reveal-text">Semmelweis discovered handwashing dramatically reduced puerperal fever; now a preventable but still life‑threatening condition.</span></div>
+                    </div>
+                    <div class="bg-psep-light p-3 rounded-lg mt-4"><i class="fa-regular fa-lightbulb"></i> <strong>Key concept:</strong> Puerperal sepsis remains a leading cause of maternal death, accounting for ~10% of maternal deaths globally.</div>
+                    <button onclick="openQuiz('definition')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 2. RISK FACTORS & ETIOLOGY -->
+            <section id="risk" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-chart-line text-psep mr-4"></i> Risk Factors & Etiology</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>⚠️ Risk Factors</strong><br><span class="reveal-text">Cesarean section (especially after labor), prolonged rupture of membranes (>18 hours), prolonged labor, multiple vaginal exams, internal fetal monitoring, manual removal of placenta, retained placental fragments, pre‑existing bacterial vaginosis, diabetes, obesity, low socioeconomic status, poor hygiene.</span></div>
+                        <div><strong>🦠 Causative Organisms</strong><br><span class="reveal-text">Polymicrobial. Most common: Group B Streptococcus, Escherichia coli, Staphylococcus (including MRSA), Klebsiella, Proteus, anaerobic bacteria (Peptostreptococcus, Bacteroides), Chlamydia trachomatis (delayed endometritis), Mycoplasma hominis.</span></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>🔬 Most common pathogen after C‑section:</strong> <span class="reveal-text">E. coli and anaerobic bacteria.</span></div>
+                    <button onclick="openQuiz('risk')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 3. PATHOPHYSIOLOGY & CLINICAL FEATURES -->
+            <section id="patho" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-notes-medical text-psep mr-4"></i> Pathophysiology & Clinical Features</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Pathophysiology:</strong> <span class="reveal-text">Ascending bacteria from lower genital tract invade decidua and myometrium → endometritis → myometritis → parametritis → peritonitis → bacteremia → septic shock. Retained placental fragments act as culture medium.</span></li>
+                        <li><strong>Clinical manifestations:</strong> <span class="reveal-text">Fever >38°C (100.4°F) after first 24 hours postpartum, chills, tachycardia, tachypnea, malaise, abdominal/pelvic pain, uterine tenderness, foul‑smelling lochia, subinvolution, purulent lochia, sometimes delayed recovery.</span></li>
+                        <li><strong>Severe sepsis signs:</strong> <span class="reveal-text">Hypotension, oliguria, altered mental status, disseminated intravascular coagulation (DIC), metabolic acidosis.</span></li>
+                    </ul>
+                    <div class="bg-red-100 p-3 rounded-lg mt-4"><strong>🚨 Important:</strong> <span class="reveal-text">Any postpartum fever >38°C after 24 hours should be considered puerperal sepsis until proven otherwise.</span></div>
+                    <button onclick="openQuiz('patho')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 4. DIAGNOSIS & LAB FINDINGS -->
+            <section id="diagnosis" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-microscope text-psep mr-4"></i> Diagnosis & Lab Findings</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Clinical diagnosis:</strong> <span class="reveal-text">Fever, uterine tenderness, foul lochia, with no other identifiable source (mastitis, UTI, wound infection, thrombophlebitis).</span></li>
+                        <li><strong>Laboratory findings:</strong> <span class="reveal-text">Leukocytosis (>15,000–20,000/mm³), elevated C‑reactive protein (CRP), elevated ESR. Blood cultures positive in ~10–20%. Endometrial cultures (specimen via double‑lumen catheter to avoid cervical contamination) are gold standard.</span></li>
+                        <li><strong>Imaging:</strong> <span class="reveal-text">Pelvic ultrasound to rule out retained products of conception, abscess, or pelvic thrombophlebitis.</span></li>
+                        <li><strong>Differential diagnosis:</strong> <span class="reveal-text">Mastitis, UTI, respiratory infection, thrombophlebitis, wound infection (C‑section incision), atelectasis.</span></li>
+                    </ul>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-flask"></i> <strong>Key point:</strong> <span class="reveal-text">Cultures should be obtained before starting antibiotics if possible, but never delay empiric treatment.</span></div>
+                    <button onclick="openQuiz('diagnosis')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 5. MEDICAL MANAGEMENT & COMPLICATIONS -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-capsules text-psep mr-4"></i> Medical Management & Complications</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💊 Antibiotics</strong><br><span class="reveal-text">Empiric broad‑spectrum IV antibiotics – typically Clindamycin + Gentamicin; or Ampicillin + Gentamicin + Metronidazole. De‑escalation based on cultures. Duration: at least 48 hours afebrile, then switch to oral.</span></div>
+                        <div><strong>🩺 Supportive care</strong><br><span class="reveal-text">IV fluids, antipyretics, oxygen if needed, monitoring of vital signs, urine output, lactate.</span></div>
+                        <div><strong>✂️ Source control</strong><br><span class="reveal-text">Dilation and curettage (D&C) if retained products of conception present. Drainage of pelvic abscess if needed.</span></div>
+                        <div><strong>⚠️ Complications</strong><br><span class="reveal-text">Septic shock, ARDS, DIC, renal failure, pelvic abscess, septic pelvic thrombophlebitis, peritonitis, infertility (due to tubal scarring), maternal death.</span></div>
+                        <div><strong>📊 Septic shock management</strong><br><span class="reveal-text">IV fluids, vasopressors (norepinephrine), broad‑spectrum antibiotics, source control, ICU admission.</span></div>
+                        <div><strong>🩸 Septic pelvic thrombophlebitis</strong><br><span class="reveal-text">Prolonged fever despite antibiotics; tender uterus; treat with anticoagulation (heparin) plus antibiotics.</span></div>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-bell"></i> <strong>Mortality:</strong> <span class="reveal-text">With early recognition and treatment, mortality <1%; but septic shock increases mortality to 20–30%.</span></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 6. NURSING CARE & PREVENTION -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-user-nurse text-psep mr-4"></i> Nursing Care & Prevention</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Prevention (intrapartum/postpartum):</strong> <span class="reveal-text">Strict aseptic technique during delivery, handwashing, minimize vaginal exams, avoid internal monitoring when possible, remove retained placental fragments, use sterile gloves, administer prophylactic antibiotics for C‑section (within 60 min before incision), treat GBS positive patients.</span></li>
+                        <li><strong>Assessment:</strong> <span class="reveal-text">Monitor vital signs (temperature every 4 hours), assess lochia (amount, color, odor), uterine tenderness, involution, incision sites (C‑section, episiotomy).</span></li>
+                        <li><strong>Interventions:</strong> <span class="reveal-text">Administer antibiotics on time, provide antipyretics, encourage hydration, promote drainage (Fowler’s position), monitor for signs of septic shock (hypotension, oliguria, altered mental status).</span></li>
+                        <li><strong>Patient education:</strong> <span class="reveal-text">Teach signs of infection (fever, foul discharge, pain) and when to call provider. Emphasize perineal hygiene (front to back), handwashing, and follow‑up.</span></li>
+                        <li><strong>Emotional support:</strong> <span class="reveal-text">Sepsis can be frightening; explain treatments, allow time with newborn, address breastfeeding concerns (antibiotics safe).</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-heart"></i> <strong>Nursing mnemonic (P.E.R.I.) – Prevent, Evaluate, Respond, Inform.</strong></div>
+                    <button onclick="openQuiz('nursing')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 7. MNEMONICS & SUMMARY -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-psep pb-3"><i class="fa-solid fa-brain text-psep mr-4"></i> Mnemonics & Summary</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-rose-50 p-4 rounded-xl"><strong>📌 Risk factors “C.S.E.C.”</strong><br><span class="reveal-text">C – Cesarean section, S – Prolonged ROM, E – Endometrial contamination, C – Chlamydia/GBS, C – Cervical exams (multiple).</span></div>
+                        <div class="bg-rose-50 p-4 rounded-xl"><strong>🦠 Common organisms “G.E.M.S.”</strong><br><span class="reveal-text">Group B Strep, E. coli, Mycoplasma, Staphylococcus (MRSA), anaerobes.</span></div>
+                        <div class="bg-rose-50 p-4 rounded-xl"><strong>🩺 Clinical signs “F.U.P.A.”</strong><br><span class="reveal-text">Fever, Uterine tenderness, Purulent lochia, Abdominal pain.</span></div>
+                        <div class="bg-rose-50 p-4 rounded-xl"><strong>💊 Empiric antibiotics “C.G.A.”</strong><br><span class="reveal-text">Clindamycin + Gentamicin + Ampicillin (or Metronidazole).</span></div>
+                        <div class="bg-rose-50 p-4 rounded-xl"><strong>⚠️ Septic shock criteria “S.O.A.P.”</strong><br><span class="reveal-text">Shock (hypotension despite fluids), Organ dysfunction, Altered mental status, Perfusion abnormalities (lactate, oliguria).</span></div>
+                        <div class="bg-rose-50 p-4 rounded-xl"><strong>📋 Prevention “H.A.N.D.S.”</strong><br><span class="reveal-text">Hand hygiene, Aseptic technique, No unnecessary vaginal exams, Delivery with sterile equipment, Screen for GBS.</span></div>
+                    </div>
+                    <button onclick="openQuiz('mnemonics')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Puerperal Sepsis</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definition, epidemiology, risk factors, etiology, pathophysiology, clinical features, diagnosis, management, complications, nursing care, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-psep text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES (10 questions each)
+        const quizzes = {
+            definition: { title: "Definition & Epidemiology", next: "risk", questions: [
+                { q: "Puerperal sepsis is defined as infection of the genital tract occurring after childbirth within:", options: ["24 hours", "10 days (or up to 6 weeks)", "48 hours", "1 month"], ans: 1 },
+                { q: "What is the approximate incidence of puerperal sepsis after cesarean section?", options: ["1%", "5-15%", "20-30%", "50%"], ans: 1 },
+                { q: "Which physician first demonstrated the importance of handwashing to prevent puerperal fever?", options: ["Lister", "Semmelweis", "Pasteur", "Koch"], ans: 1 },
+                { q: "Puerperal sepsis remains a leading cause of maternal death, accounting for approximately what percentage of maternal deaths globally?", options: ["1%", "5%", "10%", "25%"], ans: 2 },
+                { q: "The term 'puerperal fever' is historically synonymous with:", options: ["Mastitis", "Urinary tract infection", "Postpartum endometritis", "Thrombophlebitis"], ans: 2 },
+                { q: "Which of the following is the most common predisposing factor for puerperal sepsis?", options: ["Home birth", "Cesarean section", "Grand multiparity", "Anemia"], ans: 1 },
+                { q: "Puerperal sepsis occurs more frequently in:", options: ["Developed countries", "Low‑resource settings", "Private hospitals", "Midwife‑led births"], ans: 1 },
+                { q: "Most cases of puerperal endometritis occur within:", options: ["First 24 hours", "Days 1-5 postpartum", "Weeks 2-4", "After 6 weeks"], ans: 1 },
+                { q: "The incidence of puerperal sepsis after vaginal delivery is approximately:", options: ["1-5%", "10-15%", "20%", "30%"], ans: 0 },
+                { q: "Which of the following is a historical term for puerperal sepsis?", options: ["Childbed fever", "Milk fever", "Puerperal psychosis", "Liebig fever"], ans: 0 }
+            ]},
+            risk: { title: "Risk Factors & Etiology", next: "patho", questions: [
+                { q: "Which of the following is a major risk factor for puerperal sepsis?", options: ["Prolonged rupture of membranes (>18 hours)", "Short labor", "Early ambulation", "Breastfeeding"], ans: 0 },
+                { q: "The most common pathogen in early post‑cesarean endometritis is:", options: ["Group B Strep", "E. coli and anaerobes", "Chlamydia", "MRSA"], ans: 1 },
+                { q: "Prolonged internal fetal monitoring increases risk because:", options: ["Scalp electrode introduces bacteria", "It prolongs labor", "It causes uterine atony", "It increases bleeding"], ans: 0 },
+                { q: "Which condition is strongly associated with delayed (≥1 week) postpartum endometritis?", options: ["Chlamydia trachomatis", "Group B Strep", "E. coli", "Staph aureus"], ans: 0 },
+                { q: "Retained placental fragments are a risk factor because:", options: ["They serve as a culture medium for bacteria", "They cause hemorrhage", "They prevent uterine involution", "All of the above"], ans: 3 },
+                { q: "Obesity increases risk of puerperal sepsis due to:", options: ["Poor wound healing, increased infection risk", "Only difficult delivery", "Only delayed ambulation", "Only hormonal changes"], ans: 0 },
+                { q: "Which of the following is NOT a risk factor for puerperal sepsis?", options: ["Multiple vaginal exams", "Rupture of membranes 4 hours", "Manual removal of placenta", "Cesarean section"], ans: 1 },
+                { q: "Bacterial vaginosis before delivery is associated with:", options: ["Decreased risk of endometritis", "Increased risk of postpartum endometritis", "No change", "Only preterm labor"], ans: 1 },
+                { q: "The most common source of bacteria causing puerperal sepsis is:", options: ["Lower genital tract (endogenous)", "Hospital environment", "Health care workers' hands", "Blood transfusion"], ans: 0 },
+                { q: "Which of the following maternal factors increases susceptibility to puerperal sepsis?", options: ["Diabetes mellitus", "Hypothyroidism", "Gestational hypertension", "Multiparity"], ans: 0 }
+            ]},
+            patho: { title: "Pathophysiology & Clinical Features", next: "diagnosis", questions: [
+                { q: "The initial site of infection in puerperal sepsis is usually:", options: ["Perineum", "Endometrium (endometritis)", "Fallopian tubes", "Myometrium"], ans: 1 },
+                { q: "Typical clinical presentation of puerperal endometritis includes:", options: ["Fever >38°C after 24h, uterine tenderness, foul lochia", "Painless bleeding, hypotension", "Dysuria, frequency", "Mastalgia, breast redness"], ans: 0 },
+                { q: "Puerperal fever is defined as temperature ≥38°C (100.4°F) on any two of the first 10 days after delivery, starting after the first:", options: ["6 hours", "12 hours", "24 hours", "48 hours"], ans: 2 },
+                { q: "Spread of infection from endometrium to parametrium (parametritis) may cause:", options: ["Broad ligament cellulitis, pelvic pain", "Mastitis", "Cystitis", "Endocarditis"], ans: 0 },
+                { q: "Which of the following is a sign of severe sepsis/puerperal sepsis with organ dysfunction?", options: ["Hypotension", "Oliguria", "Altered mental status", "All of the above"], ans: 3 },
+                { q: "Foul‑smelling lochia is characteristic of:", options: ["Normal lochia", "Puerperal infection", "Retained placenta only", "Endometritis with anaerobes"], ans: 3 },
+                { q: "Uterine subinvolution in puerperal sepsis is due to:", options: ["Infection interfering with involution", "Retained fragments", "Myometritis", "All of the above"], ans: 3 },
+                { q: "In severe puerperal sepsis, the maternal systemic inflammatory response may cause:", options: ["Septic shock", "ARDS", "DIC", "All of the above"], ans: 3 },
+                { q: "Which of the following is NOT a typical sign of puerperal endometritis?", options: ["Uterine tenderness", "Fever", "Bradycardia", "Purulent lochia"], ans: 2 },
+                { q: "The earliest sign of puerperal sepsis is usually:", options: ["Hypotension", "Fever", "Leukopenia", "Oliguria"], ans: 1 }
+            ]},
+            diagnosis: { title: "Diagnosis & Lab Findings", next: "management", questions: [
+                { q: "The gold standard for diagnosis of endometritis is:", options: ["Blood culture", "Endometrial culture (double‑lumen catheter)", "Urine culture", "Ultrasound"], ans: 1 },
+                { q: "Which laboratory finding is typical of puerperal sepsis?", options: ["Leukocytosis (15,000-30,000/mm³)", "Thrombocytosis", "Leukopenia", "Lymphocytosis"], ans: 0 },
+                { q: "Pelvic ultrasound in puerperal sepsis is used to:", options: ["Rule out retained products of conception or abscess", "Diagnose endometritis directly", "Measure uterine size", "Assess fetal lie"], ans: 0 },
+                { q: "Elevated C‑reactive protein (CRP) is:", options: ["Normal postpartum", "Sensitive but not specific for infection", "Pathognomonic for sepsis", "Always negative"], ans: 1 },
+                { q: "Which of the following is an important differential diagnosis for postpartum fever?", options: ["Mastitis", "Urinary tract infection", "Atelectasis", "All of the above"], ans: 3 },
+                { q: "Blood cultures are positive in approximately what percentage of puerperal sepsis cases?", options: ["<5%", "10-20%", "40-50%", ">80%"], ans: 1 },
+                { q: "A patient with fever and uterine tenderness after C‑section but with normal lochia and no other source likely has:", options: ["Endometritis", "Wound infection", "Mastitis", "UTI"], ans: 0 },
+                { q: "Which imaging modality is best to detect retained products of conception?", options: ["X‑ray", "CT scan", "Ultrasound", "MRI"], ans: 2 },
+                { q: "Lactate level >2 mmol/L in a postpartum febrile patient suggests:", options: ["Normal", "Sepsis with tissue hypoperfusion", "UTI", "Dehydration"], ans: 1 },
+                { q: "Endometrial cultures should be obtained with a double‑lumen catheter to:", options: ["Avoid cervical contamination", "Prevent uterine perforation", "Reduce pain", "Increase yield"], ans: 0 }
+            ]},
+            management: { title: "Medical Management & Complications", next: "nursing", questions: [
+                { q: "Empiric antibiotic regimen for puerperal endometritis commonly includes:", options: ["Clindamycin + Gentamicin", "Penicillin alone", "Metronidazole alone", "Ciprofloxacin"], ans: 0 },
+                { q: "Dilation and curettage (D&C) is indicated for puerperal sepsis when:", options: ["There is a pelvic abscess", "Retained products of conception are present", "Patient does not improve after 24h antibiotics", "All of the above"], ans: 1 },
+                { q: "Septic pelvic thrombophlebitis is treated with:", options: ["Antibiotics alone", "Heparin plus antibiotics", "Surgical ligation", "Anticoagulation only"], ans: 1 },
+                { q: "The most serious complication of untreated puerperal sepsis is:", options: ["Infertility", "Septic shock and death", "Chronic pelvic pain", "Uterine rupture"], ans: 1 },
+                { q: "IV fluids and vasopressors (norepinephrine) are indicated for:", options: ["Mild fever", "Septic shock with hypotension", "Routine puerperal sepsis", "Uterine tenderness"], ans: 1 },
+                { q: "A patient with puerperal sepsis and hypotension despite fluid resuscitation requires:", options: ["Transfer to ICU, vasopressors, source control", "Increased oral fluids", "Discharge home", "Antipyretic only"], ans: 0 },
+                { q: "The mortality rate of puerperal sepsis with septic shock is approximately:", options: ["<1%", "5-10%", "20-30%", ">50%"], ans: 2 },
+                { q: "Which of the following complications can lead to future infertility after puerperal sepsis?", options: ["Tubal scarring (salpingitis)", "Uterine adhesions", "Chronic endometritis", "All of the above"], ans: 3 },
+                { q: "Antibiotic therapy for puerperal endometritis should be continued until:", options: ["24 hours afebrile", "Discharge", "10 days", "One week"], ans: 0 },
+                { q: "Septic shock is defined as sepsis with:", options: ["Fever", "Hypotension requiring vasopressors AND lactate >2 mmol/L", "Tachycardia", "Leukocytosis"], ans: 1 }
+            ]},
+            nursing: { title: "Nursing Care & Prevention", next: "mnemonics", questions: [
+                { q: "The single most important measure to prevent puerperal sepsis is:", options: ["Antibiotic prophylaxis", "Hand hygiene and aseptic technique", "Early ambulation", "Breastfeeding"], ans: 1 },
+                { q: "Prophylactic antibiotics for cesarean section should be given:", options: ["After cord clamping", "Within 60 minutes before incision", "24 hours after surgery", "Only if infection signs"], ans: 1 },
+                { q: "The nurse should assess a postpartum patient for signs of infection including:", options: ["Temperature, lochia odor, uterine tenderness", "Only blood pressure", "Only pain", "Only breast engorgement"], ans: 0 },
+                { q: "Which position promotes drainage of lochia and reduces risk of infection?", options: ["Supine", "Fowler's position", "Prone", "Trendelenburg"], ans: 1 },
+                { q: "Patient teaching for prevention of puerperal sepsis includes:", options: ["Perineal hygiene front to back", "Handwashing before perineal care", "Report fever, foul discharge", "All of the above"], ans: 3 },
+                { q: "A postpartum patient with fever and uterine tenderness should have:", options: ["Blood cultures, endometrial cultures, empiric antibiotics", "Discharge with oral antibiotics", "Only antipyretics", "Pelvic exam only"], ans: 0 },
+                { q: "Which of the following is a nursing intervention for a patient with puerperal sepsis?", options: ["Monitor vital signs, administer antibiotics, assess for septic shock", "Restrict fluids", "Avoid breastfeeding", "Isolate patient"], ans: 0 },
+                { q: "To reduce risk of ascending infection, postpartum women should:", options: ["Avoid tampons, use pads, change frequently", "Use only tampons", "Douche daily", "Avoid bathing"], ans: 0 },
+                { q: "The nurse should encourage the patient with puerperal sepsis to:", options: ["Continue breastfeeding (antibiotics safe)", "Stop breastfeeding", "Pump and discard milk", "Delay breastfeeding for 2 weeks"], ans: 0 },
+                { q: "The mnemonic for nursing care in puerperal sepsis is:", options: ["P.E.R.I. (Prevent, Evaluate, Respond, Inform)", "A.B.C.D.", "S.O.A.P.", "H.A.N.D.S."], ans: 0 }
+            ]},
+            mnemonics: { title: "Mnemonics & Summary", next: "final_quiz_sec", questions: [
+                { q: "The mnemonic for risk factors of puerperal sepsis is:", options: ["C.S.E.C.", "G.E.M.S.", "F.U.P.A.", "C.G.A."], ans: 0 },
+                { q: "In C.S.E.C., 'S' stands for:", options: ["Prolonged Rupture Of Membranes", "Sepsis", "Surgical delivery", "Staphylococcus"], ans: 0 },
+                { q: "The mnemonic for common organisms is:", options: ["G.E.M.S.", "C.S.E.C.", "F.U.P.A.", "H.A.N.D.S."], ans: 0 },
+                { q: "In G.E.M.S., 'M' stands for:", options: ["Mycoplasma", "Meningitis", "Morbidity", "Methicillin"], ans: 0 },
+                { q: "The mnemonic for clinical signs is:", options: ["F.U.P.A.", "G.E.M.S.", "C.G.A.", "S.O.A.P."], ans: 0 },
+                { q: "In F.U.P.A., 'U' stands for:", options: ["Uterine tenderness", "Urinary retention", "Uterine atony", "Umbilical cord"], ans: 0 },
+                { q: "The mnemonic for empiric antibiotics is:", options: ["C.G.A.", "F.U.P.A.", "G.E.M.S.", "H.A.N.D.S."], ans: 0 },
+                { q: "In C.G.A., 'A' stands for:", options: ["Ampicillin", "Anaerobic", "Antipyretic", "Amoxicillin"], ans: 0 },
+                { q: "The mnemonic for prevention is:", options: ["H.A.N.D.S.", "C.S.E.C.", "S.O.A.P.", "P.E.R.I."], ans: 0 },
+                { q: "In H.A.N.D.S., 'A' stands for:", options: ["Aseptic technique", "Antibiotics", "Abdominal exam", "Amniotomy"], ans: 0 }
+            ]}
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['definition','risk','patho','diagnosis','management','nursing','mnemonics']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,7));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The most important intervention to reduce maternal mortality from puerperal sepsis is:", options: ["Early recognition and prompt antibiotics", "Home birth", "Delayed postpartum visit", "Frequent vaginal exams"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Puerperal Sepsis", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+
+        function unlockFirstSection() { if(!unlockedSections.includes('definition')) { unlockedSections.push('definition'); updateSidebarUI(); } showSection('definition'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-psep-light','text-psep-dark','border-r-4','border-psep-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-psep-light','text-psep-dark','border-r-4','border-psep-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+        }
+        function updateSidebarUI() {
+            const sections = ['home','definition','risk','patho','diagnosis','management','nursing','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-psep"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered Puerperal Sepsis</div><button onclick="closeQuiz()" class="mt-4 bg-psep text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'mnemonics' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-psep-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-psep-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
